@@ -7,7 +7,7 @@ const VoiceRecognition = () => {
   const [isListening, setIsListening] = useState(false);
   const [transcript, setTranscript] = useState("");
   const [response, setResponse] = useState("");
-  const recognitionRef = useRef<any>(null);
+  const recognitionRef = useRef<SpeechRecognition | null>(null);
 
   // Mock inventory for checking
   const inventory = ["Milk", "Eggs", "Cheese", "Apples", "Bananas", "Oranges", "Lettuce", "Carrots", "Tomatoes", "Chicken", "Bread"];
@@ -58,8 +58,12 @@ const VoiceRecognition = () => {
 
   const startListening = () => {
     if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
-      const SpeechRecognition = (window as any).webkitSpeechRecognition || (window as any).SpeechRecognition;
-      recognitionRef.current = new SpeechRecognition();
+      const SpeechRecognitionAPI = (window as Window & typeof globalThis & { webkitSpeechRecognition?: typeof SpeechRecognition }).webkitSpeechRecognition || window.SpeechRecognition;
+      if (!SpeechRecognitionAPI) {
+        setResponse("Voice recognition not supported in this browser");
+        return;
+      }
+      recognitionRef.current = new SpeechRecognitionAPI();
       
       recognitionRef.current.continuous = false;
       recognitionRef.current.interimResults = false;
@@ -71,7 +75,7 @@ const VoiceRecognition = () => {
         setResponse("");
       };
 
-      recognitionRef.current.onresult = (event: any) => {
+      recognitionRef.current.onresult = (event: SpeechRecognitionEvent) => {
         const spokenText = event.results[0][0].transcript;
         setTranscript(spokenText);
         checkFoodAvailability(spokenText);
@@ -81,7 +85,7 @@ const VoiceRecognition = () => {
         setIsListening(false);
       };
 
-      recognitionRef.current.onerror = () => {
+      recognitionRef.current.onerror = (_event: SpeechRecognitionErrorEvent) => {
         setIsListening(false);
         setResponse("Voice recognition error. Please try again.");
       };

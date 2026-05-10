@@ -42,7 +42,7 @@ const ImageScanner = () => {
         setPrediction(null);
         setIsInInventory(null);
         // Store filename for recognition
-        (window as any).uploadedFileName = file.name;
+        (window as Record<string, unknown>).uploadedFileName = file.name;
       };
       reader.readAsDataURL(file);
     }
@@ -55,7 +55,7 @@ const ImageScanner = () => {
     
     // Simulate processing delay
     setTimeout(() => {
-      const fileName = (window as any).uploadedFileName || '';
+      const fileName = (window as Record<string, unknown>).uploadedFileName as string || '';
       const predictedFood = mockFoodRecognition(selectedImage, fileName);
       setPrediction(predictedFood);
       

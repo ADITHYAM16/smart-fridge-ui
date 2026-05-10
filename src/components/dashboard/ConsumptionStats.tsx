@@ -19,12 +19,18 @@ const categoryData = [
   { name: "Other", value: 8, color: "hsl(215, 20%, 55%)" },
 ];
 
-const CustomTooltip = ({ active, payload, label }: any) => {
+interface TooltipProps {
+  active?: boolean;
+  payload?: Array<{ color: string; name: string; value: number }>;
+  label?: string;
+}
+
+const CustomTooltip = ({ active, payload, label }: TooltipProps) => {
   if (active && payload && payload.length) {
     return (
       <div className="glass-card p-3 text-sm border border-border/50">
         <p className="font-medium mb-1">{label}</p>
-        {payload.map((entry: any, index: number) => (
+        {payload.map((entry: { color: string; name: string; value: number }, index: number) => (
           <p key={index} style={{ color: entry.color }} className="text-xs">
             {entry.name}: {entry.value} items
           </p>
